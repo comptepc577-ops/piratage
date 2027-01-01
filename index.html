@@ -164,7 +164,28 @@
     pointer-events: none;
     z-index: 4;
   }
-</style>
+#hacker-signature {
+  margin-bottom: 20px;
+  text-align: center;
+}
+#hacker-img {
+  width: 90px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 2px solid var(--red);
+  box-shadow: 0 0 20px rgba(255,0,51,0.6);
+  filter: contrast(1.3) saturate(0);
+}
+#hacker-pseudo {
+  margin-top: 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--red);
+  text-shadow: 0 0 10px var(--red-glow);
+  animation: glitch 0.3s infinite;
+}</style>
 </head>
 <body>
 
@@ -176,7 +197,10 @@
 
   <div id="stage">
     <div class="phase" id="phase1">
-      <div id="term-box">
+      <div id="term-box"><div id="hacker-signature">
+  <img src="hacker.jpg" alt="hacker" id="hacker-img">
+  <div id="hacker-pseudo">nzzxx</div>
+</div>
         <div id="scan-title">⚠ INTRUSION DÉTECTÉE ⚠</div>
         <div class="line" id="l1">&gt; connexion à l'appareil cible...</div>
         <div class="line" id="l2">&gt; contournement du pare-feu...</div>
