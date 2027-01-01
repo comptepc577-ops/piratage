@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blague pour Maman</title>
+<style>
+  :root {
+    --bg: #000000;
+    --red: #ff0033;
+    --red-glow: #ff2f4e;
+    --red-dim: #5a0013;
+    --text: #ff4d4d;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Courier New', 'Consolas', monospace;
+    overflow: hidden;
+  }
+
+  canvas#matrix {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    opacity: 0.55;
+  }
+
+  #start-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+  }
+  #start-btn {
+    padding: 18px 50px;
+    font-family: inherit;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--red);
+    background: transparent;
+    border: 2px solid var(--red);
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 0 15px rgba(255,0,51,0.5), inset 0 0 15px rgba(255,0,51,0.1);
+    transition: all 0.15s ease;
+  }
+  #start-btn:hover {
+    background: rgba(255,0,51,0.15);
+    box-shadow: 0 0 30px rgba(255,0,51,0.9), inset 0 0 20px rgba(255,0,51,0.3);
+    transform: scale(1.04);
+  }
+  #start-btn:active { transform: scale(0.97); }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+  }
+  #stage.active { display: flex; }
+
+  .phase { display: none; animation: fadeIn 0.5s ease forwards; }
+  .phase.show { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  #term-box {
+    width: min(90vw, 560px);
+    border: 1px solid var(--red-dim);
+    background: rgba(10,0,0,0.75);
+    padding: 24px;
+    border-radius: 2px;
+    box-shadow: 0 0 40px rgba(255,0,51,0.25);
+    text-align: left;
+  }
+  .line {
+    font-size: clamp(0.85rem, 2.3vw, 1.05rem);
+    margin-bottom: 8px;
+    white-space: pre-wrap;
+    opacity: 0;
+  }
+  #scan-title {
+    font-size: clamp(1.1rem, 3.5vw, 1.6rem);
+    font-weight: 700;
+    color: var(--red);
+    text-shadow: 0 0 12px var(--red-glow);
+    margin-bottom: 16px;
+    animation: glitch 0.25s infinite;
+    letter-spacing: 1px;
+  }
+  @keyframes glitch {
+    0%   { transform: translate(0,0); }
+    20%  { transform: translate(-1px,1px); }
+    40%  { transform: translate(1px,-1px); }
+    60%  { transform: translate(-1px,-1px); }
+    80%  { transform: translate(1px,1px); }
+    100% { transform: translate(0,0); }
+  }
+  .bar-wrap {
+    width: 100%;
+    height: 12px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--red-dim);
+    margin-top: 16px;
+    overflow: hidden;
+  }
+  #bar-fill {
+    height: 100%;
+    width: 0%;
+    background: repeating-linear-gradient(45deg, var(--red), var(--red) 6px, #8a0020 6px, #8a0020 12px);
+    transition: width 2.6s linear;
+  }
+  #percent {
+    margin-top: 10px;
+    font-size: 0.95rem;
+    color: #ff8080;
+  }
+
+  #final-title {
+    font-size: clamp(1.6rem, 6vw, 3rem);
+    font-weight: 800;
+    color: var(--red);
+    text-shadow: 0 0 25px var(--red-glow), 0 0 50px rgba(255,0,51,0.5);
+    letter-spacing: 1px;
+    animation: glitch 0.4s infinite;
+  }
+  #final-sub {
+    margin-top: 20px;
+    font-size: clamp(1rem, 3vw, 1.4rem);
+    line-height: 1.6;
+    color: #ffb3b3;
+    font-family: 'Courier New', monospace;
+  }
+  #heart {
+    font-size: 3.5rem;
+    margin-top: 22px;
+    filter: drop-shadow(0 0 15px var(--red));
+    animation: pulse 1s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+
+  canvas#confetti {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+  }
+</style>
+</head>
+<body>
+
+  <canvas id="matrix"></canvas>
+
+  <div id="start-screen">
+    <button id="start-btn">Démarrer</button>
+  </div>
+
+  <div id="stage">
+    <div class="phase" id="phase1">
+      <div id="term-box">
+        <div id="scan-title">⚠ INTRUSION DÉTECTÉE ⚠</div>
+        <div class="line" id="l1">&gt; connexion à l'appareil cible...</div>
+        <div class="line" id="l2">&gt; contournement du pare-feu...</div>
+        <div class="line" id="l3">&gt; accès root obtenu.</div>
+        <div class="bar-wrap"><div id="bar-fill"></div></div>
+        <div id="percent">0%</div>
+      </div>
+    </div>
+
+    <div class="phase" id="phase2">
+      <div id="final-title">VOTRE APPAREIL EST SOUS CONTRÔLE</div>
+      <div id="final-sub">...du plus grand pouvoir jamais créé :<br>l'amour infini de votre enfant pour vous. ❤️</div>
+      <div id="heart">💻❤️</div>
+    </div>
+  </div>
+
+  <canvas id="confetti"></canvas>
+
+<script>
+  const matrixCanvas = document.getElementById('matrix');
+  const mctx = matrixCanvas.getContext('2d');
+  matrixCanvas.width = window.innerWidth;
+  matrixCanvas.height = window.innerHeight;
+
+  const chars = "01";
+  const fontSize = 16;
+  let columns = Math.floor(matrixCanvas.width / fontSize);
+  let drops = Array(columns).fill(1);
+
+  function drawMatrix() {
+    mctx.fillStyle = 'rgba(0,0,0,0.08)';
+    mctx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+    mctx.fillStyle = '#ff0033';
+    mctx.font = fontSize + 'px monospace';
+    for (let i = 0; i < drops.length; i++) {
+      const text = chars[Math.floor(Math.random() * chars.length)];
+      mctx.fillText(text, i * fontSize, drops[i] * fontSize);
+      if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) {
+        drops[i] = 0;
+      }
+      drops[i]++;
+    }
+  }
+  setInterval(drawMatrix, 45);
+
+  window.addEventListener('resize', () => {
+    matrixCanvas.width = window.innerWidth;
+    matrixCanvas.height = window.innerHeight;
+    columns = Math.floor(matrixCanvas.width / fontSize);
+    drops = Array(columns).fill(1);
+  });
+
+  const startScreen = document.getElementById('start-screen');
+  const stage = document.getElementById('stage');
+  const startBtn = document.getElementById('start-btn');
+  const phase1 = document.getElementById('phase1');
+  const phase2 = document.getElementById('phase2');
+  const barFill = document.getElementById('bar-fill');
+  const percentEl = document.getElementById('percent');
+
+  startBtn.addEventListener('click', () => {
+    const el = document.documentElement;
+    const requestFS = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (requestFS) requestFS.call(el).catch(() => {});
+
+    startScreen.style.display = 'none';
+    stage.classList.add('active');
+    phase1.classList.add('show');
+
+    ['l1', 'l2', 'l3'].forEach((id, i) => {
+      setTimeout(() => {
+        document.getElementById(id).style.transition = 'opacity 0.3s ease';
+        document.getElementById(id).style.opacity = '1';
+      }, 300 + i * 500);
+    });
+
+    requestAnimationFrame(() => { barFill.style.width = '100%'; });
+
+    let pct = 0;
+    const interval = setInterval(() => {
+      pct += Math.floor(Math.random() * 8) + 2;
+      if (pct >= 100) { pct = 100; clearInterval(interval); }
+      percentEl.textContent = pct + '%';
+    }, 180);
+
+    setTimeout(() => {
+      phase1.classList.remove('show');
+      phase2.classList.add('show');
+      launchConfetti();
+    }, 3000);
+  });
+
+  function launchConfetti() {
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const colors = ['#ff0033', '#ff4d6d', '#ff8080', '#ffffff', '#8a0020'];
+    const pieces = Array.from({ length: 150 }, () => ({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * canvas.height,
+      size: 6 + Math.random() * 6,
+      speed: 2 + Math.random() * 3,
+      drift: (Math.random() - 0.5) * 2,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rotation: Math.random() * 360,
+      spin: (Math.random() - 0.5) * 10
+    }));
+
+    let running = true;
+    function frame() {
+      if (!running) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        p.y += p.speed;
+        p.x += p.drift;
+        p.rotation += p.spin;
+        if (p.y > canvas.height + 20) p.y = -20;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+      });
+      requestAnimationFrame(frame);
+    }
+    frame();
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  }
+</script>
+</body>
+</html>
